@@ -1,0 +1,32 @@
+# ──────────────────────────────────────────────────────────
+# Reverse sync — notify the Zimmer monorepo when you push
+#
+# Fires a repository_dispatch event so pull-package.yml
+# pulls your changes into the monorepo dev branch.
+#
+# Required secrets:
+#   SYNC_TOKEN — GitHub PAT with repo access to zimmer-hq/zimmer
+# ──────────────────────────────────────────────────────────
+name: Reverse Sync to Monorepo
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  notify-monorepo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger monorepo pull
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.SYNC_TOKEN }}
+          repository: zimmer-hq/zimmer
+          event-type: contractor-push
+          client-payload: |
+            {
+              "package": "CHANGEME",
+              "target_branch": "dev",
+              "pushed_by": "${{ github.actor }}",
+              "sha": "${{ github.sha }}"
+            }
